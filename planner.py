@@ -4,15 +4,21 @@ from db import connect
 
 def make_plan(query_id, question):
     reply = ask(
-        "Plan the search for this research question. Reply with only JSON like "
-        '{"papers": true, "web": false, "keywords": "two to four words"}. '
-        "Use papers for academic methods, web for current events and products.\n\n"
-        + question
+        "Break this research question into 1 to 3 focused sub-questions. Use 1 if "
+        "it is already simple. Reply with only JSON like "
+        '{"sub_questions": [{"question": "...", "source": "papers", '
+        '"keywords": "two to four words"}]}. '
+        'source is "papers" (academic methods), "web" (current events, products) '
+        'or "both". If this is not a meaningful question, reply '
+        '{"sub_questions": []}.\n\n' + question
     )
     try:
         plan = json.loads(reply[reply.index("{"):reply.rindex("}") + 1])
-    except ValueError:
-        plan = {"papers": True, "web": True, "keywords": question}
+        plan["sub_questions"] = [
+            s for s in plan["sub_questions"] if s.get("question")][:3]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        plan = {"sub_questions": [
+            {"question": question, "source": "both", "keywords": question}]}
 
     db = connect()
     db.execute(

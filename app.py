@@ -1,12 +1,6 @@
 import streamlit as st
 from db import connect, init_db
-from planner import make_plan
-from search import search_arxiv
-from websearch import search_web
-from rank import rank_papers
-from save import save_sources
-from answer import write_answer
-from revise import check_and_revise
+from pipeline import new_query, research
 
 LIMIT = 5
 
@@ -28,32 +22,8 @@ if question:
 
     try:
         with st.status("Working...") as progress:
-            db = connect()
-            session_id = db.execute("INSERT INTO sessions DEFAULT VALUES").lastrowid
-            query_id = db.execute(
-                "INSERT INTO queries (session_id, question_text) VALUES (?, ?)",
-                (session_id, question),
-            ).lastrowid
-            db.commit()
-            db.close()
-
-            st.write("Planning...")
-            plan = make_plan(query_id, question)
-            st.json(plan)
-
-            st.write("Searching...")
-            papers = search_arxiv(plan.get("keywords", question)) if plan.get("papers") else []
-            pages = search_web(question) if plan.get("web") or not papers else []
-            if not papers and not pages:
-                raise ValueError("No sources found")
-            if papers:
-                save_sources(query_id, rank_papers(question, papers), "paper")
-            if pages:
-                save_sources(query_id, rank_papers(question, pages), "web")
-
-            st.write("Writing and checking...")
-            draft = write_answer(query_id)
-            answer, status, revisions = check_and_revise(query_id, draft)
+            query_id = new_query(question)
+            answer, status, revisions = research(query_id, question, st.write)
             progress.update(label="Done", state="complete")
     except (Exception, SystemExit) as error:
         print(error)   # details stay in the server log
@@ -62,6 +32,8 @@ if question:
 
     with st.chat_message("assistant"):
         st.markdown(answer)
+        if status in ("unclear", "no_sources"):
+            st.stop()
         if status == "failed":
             st.warning("The Critic still had concerns about this answer.")
 
