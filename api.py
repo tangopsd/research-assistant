@@ -35,3 +35,15 @@ def get_status(query_id: int):
         raise HTTPException(status_code=404, detail="Query not found")
     return {"query_id": query_id, "question_text": row[0],
             "status": row[1], "answer": row[2]}
+@app.get("/sessions")
+def list_sessions():
+    db = connect()
+    rows = db.execute(
+        "SELECT s.id, s.created_at, q.id, q.question_text, q.status, f.answer_text "
+        "FROM sessions s JOIN queries q ON q.session_id = s.id "
+        "LEFT JOIN final_answers f ON f.query_id = q.id "
+        "ORDER BY q.id DESC LIMIT 20"
+    ).fetchall()
+    db.close()
+    keys = ("session_id", "created_at", "query_id", "question", "status", "answer")
+    return [dict(zip(keys, row)) for row in rows]
