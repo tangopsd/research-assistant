@@ -1,7 +1,8 @@
 from db import connect
 from search import search_arxiv
 from rank import rank_papers
-from save import save_papers
+from save import save_sources
+from websearch import search_web
 from answer import write_answer
 from planner import get_keywords
 from revise import check_and_revise
@@ -21,12 +22,24 @@ db.close()
 keywords = get_keywords(query_id, question)
 print("Searching arXiv for:", keywords)
 papers = search_arxiv(keywords)
+pages = search_web(question)
+if not papers and not pages:
+    raise SystemExit("No sources found.")
 
-if not papers:
-    raise SystemExit("No papers found. Try fewer keywords.")
+if papers:
+    save_sources(query_id, rank_papers(question, papers), "paper")
+if pages:
+    save_sources(query_id, rank_papers(question, pages), "web")
 
-save_papers(query_id, rank_papers(question, papers))
 draft = write_answer(query_id)
 answer, status, revisions = check_and_revise(query_id, draft)
 print(answer)
 print(f"\nStatus: {status}, revisions: {revisions}")
+
+db = connect()
+print("\nSources:")
+for i, (kind, url) in enumerate(db.execute(
+    "SELECT type, url FROM sources WHERE query_id = ? "
+    "ORDER BY relevance_score DESC", (query_id,)), 1):
+    print(f"[{i}] ({kind}) {url}")
+db.close()
