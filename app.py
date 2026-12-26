@@ -9,10 +9,13 @@ from answer import write_answer
 from revise import check_and_revise
 
 LIMIT = 5
+
+st.set_page_config(page_title="Quill", page_icon="🪶")
 init_db()
 
-st.title("Research Assistant")
+st.title("Quill")
 st.caption("Plans, searches, writes, then checks its own answer.")
+st.caption("AI-generated. Check important claims against the sources.")
 st.session_state.setdefault("count", 0)
 question = st.chat_input("Ask a research question", max_chars=300)
 
