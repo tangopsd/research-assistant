@@ -1,14 +1,13 @@
 from db import connect
+from planner import make_plan
 from search import search_arxiv
+from websearch import search_web
 from rank import rank_papers
 from save import save_sources
-from websearch import search_web
 from answer import write_answer
-from planner import get_keywords
 from revise import check_and_revise
 
 question = input("Research question: ")
-
 
 db = connect()
 session_id = db.execute("INSERT INTO sessions DEFAULT VALUES").lastrowid
@@ -19,10 +18,10 @@ query_id = db.execute(
 db.commit()
 db.close()
 
-keywords = get_keywords(query_id, question)
-print("Searching arXiv for:", keywords)
-papers = search_arxiv(keywords)
-pages = search_web(question)
+plan = make_plan(query_id, question)
+print("Plan:", plan)
+papers = search_arxiv(plan.get("keywords", question)) if plan.get("papers") else []
+pages = search_web(question) if plan.get("web") else []
 if not papers and not pages:
     raise SystemExit("No sources found.")
 
