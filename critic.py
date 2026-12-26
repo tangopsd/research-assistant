@@ -14,6 +14,8 @@ def critique(query_id, draft):
     feedback = ask(
         "Check each claim in the draft against the source it cites. List every "
         "claim that is unsupported or overstated, with the reason. "
+        "Judge only by the sources, not your own knowledge. If sources conflict, "
+        "trust official documentation over blogs. "
         "If there are none, reply with only PASS.\n\n"
         f"Sources:\n{sources}\n\nDraft:\n{draft}"
     ).strip()

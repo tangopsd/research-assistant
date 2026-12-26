@@ -21,7 +21,7 @@ db.close()
 plan = make_plan(query_id, question)
 print("Plan:", plan)
 papers = search_arxiv(plan.get("keywords", question)) if plan.get("papers") else []
-pages = search_web(question) if plan.get("web") else []
+pages = search_web(question) if plan.get("web") or not papers else []
 if not papers and not pages:
     raise SystemExit("No sources found.")
 
