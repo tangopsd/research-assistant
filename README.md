@@ -37,7 +37,7 @@ flowchart LR
 
 ## Run it locally (PowerShell)
 
-You need Python and your own API keys: a [Gemini key](https://aistudio.google.com) and a [Tavily key](https://app.tavily.com). Both have offered free tiers. The first run also downloads the ranking model.
+You need API keys: a [Gemini key](https://aistudio.google.com) and a [Tavily key](https://app.tavily.com). 
 
 ```powershell
 git clone https://github.com/tangopsd/research-assistant.git
